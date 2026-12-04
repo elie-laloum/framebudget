@@ -1,7 +1,22 @@
-image: python:3.14
+include:
+  - component: $CI_SERVER_FQDN/templates/ci-cd/workflow@2.0.1
+
+default:
+  image: python:3.14
+  interruptible: true
+
 stages: [verify]
+
 verify:
   stage: verify
+  variables:
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  cache:
+    key:
+      files:
+        - pyproject.toml
+    paths:
+      - .cache/pip/
   before_script:
     - apt-get update && apt-get install -y ffmpeg
     - python -m pip install -e '.[dev]'
